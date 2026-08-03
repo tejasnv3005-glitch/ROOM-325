@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Room Cleaning - 325</title>
+<style>
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+    padding: 20px; 
+    margin: 0;
+    min-height: 100vh;
+  }
+  .container { 
+    max-width: 550px; 
+    margin: auto; 
+    background: white; 
+    border-radius: 12px; 
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2); 
+    overflow: hidden; 
+  }
+  
+  .header-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    text-align: center;
+  }
+  .header-box h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+  .header-box h2 {
+    margin: 5px 0 0 0;
+    font-size: 18px;
+    background: rgba(255, 255, 255, 0.2);
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 20px;
+  }
+
+  .form-content { padding: 25px; }
+  .form-group { margin-bottom: 15px; }
+  
+  label { 
+    display: block; 
+    margin-bottom: 6px; 
+    font-weight: 600; 
+    color: #444;
+  }
+  
+  input, select { 
+    width: 100%; 
+    padding: 12px; 
+    border: 2px solid #e1e5eb; 
+    border-radius: 6px; 
+    box-sizing: border-box; 
+    font-size: 15px;
+    font-weight: bold;
+    background-color: #f8f9fa;
+    transition: 0.3s;
+  }
+  input:focus, select:focus {
+    border-color: #667eea;
+    outline: none;
+  }
+
+  input[readonly], select:disabled {
+    background-color: #e9ecef;
+    color: #6c757d;
+    cursor: not-allowed;
+    border-color: #ccc;
+  }
+
+  .btn-primary { 
+    width: 100%; 
+    padding: 14px; 
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: #0b4d24; 
+    border: none; 
+    border-radius: 6px; 
+    font-size: 18px; 
+    font-weight: bold;
+    cursor: pointer; 
+    margin-top: 10px;
+    box-shadow: 0 4px 10px rgba(67, 233, 123, 0.3);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%); }
+  .btn-primary:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; }
+  
+  .history-section { margin-top: 30px; }
+  
+  .btn-toggle {
+    width: 100%;
+    padding: 12px;
+    background: #4a4a4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-toggle:hover { background: #333; }
+  
+  .history-content { 
+    display: none; 
+    margin-top: 15px;
+    overflow-x: auto; 
+  }
+  
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 13.5px;
+    background: white;
+  }
+  th, td { 
+    border: 1px solid #ddd; 
+    padding: 10px 5px; 
+    text-align: center; 
+  }
+  th { background: #667eea; color: white; }
+  
+  .status-badge {
+    padding: 5px 8px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 12px;
+    display: inline-block;
+  }
+  .status-done { background: #d4edda; color: #155724; border: 1px solid #c3e6cb;}
+  .status-failed { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;}
+  .status-housekeeping { background: #cce5ff; color: #004085; border: 1px solid #b8daff
+  
+  /* અઠવાડિયું પૂરું થાય તેની લાઈન માટે */
+.week-divider {
+  background: #e2e8f0 !important;
+  font-weight: bold;
+  color: #4a5568;
+}
+.week-divider td {
+  padding: 8px !important;
+  border-top: 2px solid #cbd5e1;
+  border-bottom: 2px solid #cbd5e1;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-box">
+    <h1>🏠 Hostel Room Cleaning</h1>
+    <h2>Room 325</h2>
+  </div>
+
+  <div class="form-content">
+    
+    <div class="form-group">
+      <label>સ્ટેટસ (Status):</label>
+      <select id="statusSelect" onchange="handleStatusChange()">
+        <option value="Done" style="color: #155724; background: #d4edda;">Done (સફાઈ થઈ ગઈ)</option>
+        <option value="Failed" style="color: #721c24; background: #f8d7da;">Failed (સફાઈ નથી થઈ)</option>
+        <option value="Housekeeping" style="color: #004085; background: #cce5ff;">Housekeeping (આજે સફાઈવાળાનો વારો)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>બેડ NO:(Bed):</label>
+      <select id="bedSelect" onchange="autoFillName()">
+        <option value="Bed A">A</option>
+        <option value="Bed B">B</option>
+        <option value="Bed C">C</option>
+        <option value="Bed D">D</option>
+        <option value="Bed E">E</option>
+		<option value="All Students">All Students (બધા જ)</option>
+        <option value="Housekeeping">Housekeeping (સફાઈવાળા)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>વિદ્યાર્થીનું નામ:</label>
+      <input type="text" id="nameInput" readonly>
+    </div>
+
+    <div class="form-group">
+  <label>તારીખ અને વાર:</label>
+  <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+    <button type="button" onclick="changeDate(-1)" style="width: 50px; padding: 10px; background: #667eea; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">◀</button>
+    <input type="date" id="dateInput" onchange="autoFillDay()" style="margin: 0;">
+    <button type="button" onclick="changeDate(1)" style="width: 50px; padding: 10px; background: #667eea; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">▶</button>
+  </div>
+  <input type="text" id="dayInput" readonly>
+</div>
+<div class="form-group">
+  <label> (PIN):</label>
+  <input type="password" id="pinInput" placeholder="4 આંકડાનો પિન નાખો" maxlength="4">
+</div>
+    <button class="btn-primary" id="saveBtn" onclick="saveStatus()">💾 સેવ કરો</button>
+
+    <div class="history-section">
+      <button class="btn-toggle" id="toggleBtn" onclick="toggleHistory()">📜 હિસ્ટ્રી જુઓ ⬇</button>
+      
+      <div class="history-content" id="historyData">
+        <table>
+          <thead>
+  <tr>
+    <th>#</th>
+    <th>તારીખ</th>
+    <th>વાર</th>
+    <th>બેડ</th>
+    <th>નામ</th>
+    <th>સ્ટેટસ</th>
+  </tr>
+</thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="4">ડેટા લોડ થઈ રહ્યો છે...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ⚠️ તમારી Google Apps Script ની Web App URL અહીં મૂકો
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCFgm_XZfCWKvP7X2Pmav2ZxbJUn9F8I7g2v_6Yj_6reeuY6GYS8TUAUCRTwuoNhsZMA/exec";
+  const API_KEY = "Room325SecretKey123";
+
+  const studentData = {
+    "Bed A": "Meet ",
+    "Bed B": "Darshit",
+    "Bed C": "tejas",
+    "Bed D": "Prince",
+    "Bed E": "Harsh ",
+    "Housekeeping": "Hostel Staff"
+  };
+
+  let globalHistory = [];
+
+  function cleanDate(str) {
+    if (!str) return '';
+    if (str.includes('T')) {
+      return str.split('T')[0];
+    }
+    return str;
+  }
+
+  function handleStatusChange() {
+    let statusSelect = document.getElementById('statusSelect');
+    let bedSelect = document.getElementById('bedSelect');
+
+    if (statusSelect.value === 'Done') {
+      statusSelect.style.color = '#155724';
+      statusSelect.style.backgroundColor = '#d4edda';
+    } else if (statusSelect.value === 'Failed') {
+      statusSelect.style.color = '#721c24';
+      statusSelect.style.backgroundColor = '#f8d7da';
+    } else {
+      statusSelect.style.color = '#004085';
+      statusSelect.style.backgroundColor = '#cce5ff';
+    }
+
+    if (statusSelect.value === 'Housekeeping') {
+      bedSelect.value = 'Housekeeping';
+      bedSelect.disabled = true;
+    } else {
+      bedSelect.disabled = false;
+      if (bedSelect.value === 'Housekeeping') {
+        bedSelect.value = 'Bed A';
+      }
+    }
+    autoFillName();
+  }
+
+  function autoFillName() {
+    let bedVal = document.getElementById('bedSelect').value;
+    document.getElementById('nameInput').value = studentData[bedVal] || "";
+  }
+  function changeDate(days) {
+  let dateInput = document.getElementById('dateInput');
+  let curDate = dateInput.value ? new Date(dateInput.value) : new Date();
+  curDate.setDate(curDate.getDate() + days);
+  dateInput.valueAsDate = curDate;
+  autoFillDay();
+}
+
+  function autoFillDay() {
+    let dateVal = document.getElementById('dateInput').value;
+    if(dateVal) {
+      let dateObj = new Date(dateVal);
+      let days = ['રવિવાર', 'સોમવાર', 'મંગળવાર', 'બુધવાર', 'ગુરુવાર', 'શુક્રવાર', 'શનિવાર'];
+      document.getElementById('dayInput').value = days[dateObj.getDay()];
+    } else {
+      document.getElementById('dayInput').value = "";
+    }
+  }
+
+  window.onload = function() {
+    document.getElementById('dateInput').valueAsDate = new Date();
+    autoFillDay(); 
+    handleStatusChange();
+    loadHistoryFromSheets();
+  };
+
+  function toggleHistory() {
+    let historyDiv = document.getElementById('historyData');
+    let toggleBtn = document.getElementById('toggleBtn');
+    
+    if (historyDiv.style.display === 'none' || historyDiv.style.display === '') {
+      historyDiv.style.display = 'block';
+      toggleBtn.innerHTML = '📜 હિસ્ટ્રી છુપાવો ⬆';
+    } else {
+      historyDiv.style.display = 'none';
+      toggleBtn.innerHTML = '📜 હિસ્ટ્રી જુઓ ⬇';
+    }
+  }
+
+  // અઠવાડિયાનો નંબર ગણવાનું ફંક્શન
+  function getWeekNumber(d) {
+    let dateObj = new Date(d);
+    if (isNaN(dateObj)) return null;
+    let onejan = new Date(dateObj.getFullYear(), 0, 1);
+    return Math.ceil((((dateObj - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+  }
+
+  function loadHistoryFromSheets() {
+    fetch(SCRIPT_URL)
+      .then(res => res.json())
+      .then(data => {
+        globalHistory = data;
+        let tbody = document.getElementById('historyTableBody');
+        tbody.innerHTML = '';
+
+        if(!data || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6">કોઈ હિસ્ટ્રી મળી નથી.</td></tr>';
+          return;
+        }
+
+        let lastWeekNum = null;
+
+        data.forEach(item => {
+          if(item.srNo === "Sr No" || item.date === "Date") return;
+
+          let displayDate = cleanDate(item.date);
+          let currentWeekNum = getWeekNumber(displayDate);
+
+          // જો અઠવાડિયું બદલાય તો વચ્ચે 'અઠવાડિયું પૂર્ણ' ની પટ્ટી મૂકો
+          if (lastWeekNum !== null && currentWeekNum !== null && currentWeekNum !== lastWeekNum) {
+            let dividerTr = document.createElement('tr');
+            dividerTr.className = 'week-divider';
+            dividerTr.innerHTML = `<td colspan="6">━━━ 📅 અઠવાડિયું પૂર્ણ (Week Completed) ━━━</td>`;
+            tbody.appendChild(dividerTr);
+          }
+          
+          if (currentWeekNum !== null) {
+            lastWeekNum = currentWeekNum;
+          }
+
+          let tr = document.createElement('tr');
+          let statusBadgeClass = item.status === 'Done' ? 'status-done' : (item.status === 'Failed' ? 'status-failed' : 'status-housekeeping');
+
+          tr.innerHTML = `
+            <td><strong>${item.srNo}</strong></td>
+            <td>${displayDate}</td>
+            <td>${item.day}</td>
+            <td><strong>${item.bed}</strong></td>
+            <td>${item.name}</td>
+            <td><span class="status-badge ${statusBadgeClass}">${item.status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(err => {
+        document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="6" style="color:red;">ડેટા લોડ કરવામાં ભૂલ આવી. SCRIPT_URL ચકાસો.</td></tr>';
+      });
+  }
+
+  const ROOM_PIN = "3325"; // 👈 તમારો 4 આંકડાનો પિન અહીં બદલી શકો છો
+
+  function saveStatus() {
+    let pinVal = document.getElementById('pinInput').value;
+    
+    // પિન ચકાસણી
+    if (pinVal !== ROOM_PIN) {
+      alert("ખોટો પિન! માત્ર રૂમના સભ્યો જ એન્ટ્રી સેવ કરી શકે છે.");
+      return;
+    }
+
+    let bedVal = document.getElementById('bedSelect').value;
+    let nameVal = document.getElementById('nameInput').value; 
+    let dateVal = document.getElementById('dateInput').value;
+    let dayVal = document.getElementById('dayInput').value; 
+    let statusVal = document.getElementById('statusSelect').value;
+
+    if(!dateVal) {
+      alert('તારીખ પસંદ કરવી ફરજિયાત છે!');
+      return;
+    }
+
+    let isDuplicate = globalHistory.some(item => cleanDate(item.date) === dateVal && item.bed === bedVal);
+    if (isDuplicate) {
+      alert("ભૂલ: આ તારીખે " + bedVal + " ની એન્ટ્રી પહેલેથી જ થઈ ગઈ છે!");
+      return;
+    }
+
+    let saveBtn = document.getElementById('saveBtn');
+    saveBtn.disabled = true;
+    saveBtn.innerText = "⏳ સેવ થઈ રહ્યું છે...";
+
+    let payload = {
+      apiKey: API_KEY,
+      date: dateVal,
+      day: dayVal,
+      bed: bedVal,
+      name: nameVal,
+      status: statusVal
+    };
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      alert("ડેટા સફળતાપૂર્વક સેવ થઈ ગયો!");
+      document.getElementById('pinInput').value = ""; // સેવ થયા પછી પિન બોક્સ ખાલી થઈ જશે
+      saveBtn.disabled = false;
+      saveBtn.innerText = "💾 સેવ કરો";
+      setTimeout(loadHistoryFromSheets, 1500);
+      document.getElementById('historyData').style.display = 'block';
+    })
+    .catch(err => {
+      alert("એન્ટ્રી સેવ કરવામાં ભૂલ આવી.");
+      saveBtn.disabled = false;
+      saveBtn.innerText = "💾 સેવ કરો";
+    });
+  }
+</script>
+</body>
+</html>
