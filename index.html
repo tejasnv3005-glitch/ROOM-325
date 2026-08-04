@@ -315,66 +315,88 @@
       toggleBtn.innerHTML = '📜 હિસ્ટ્રી જુઓ ⬇';
     }
   }
+function getWeekNumber(dStr) {
+    if (!dStr) return null;
+    
+    let parts = dStr.split('-');
+    // YYYY-MM-DD માંથી સાચી તારીખ બનાવવી
+    let dateObj = new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    if (isNaN(dateObj.getTime())) return null;
 
-  // અઠવાડિયાનો નંબર ગણવાનું ફંક્શન
-  function getWeekNumber(d) {
-    let dateObj = new Date(d);
-    if (isNaN(dateObj)) return null;
-    let onejan = new Date(dateObj.getFullYear(), 0, 1);
-    return Math.ceil((((dateObj - onejan) / 86400000) + onejan.getDay() + 1) / 7);
-  }
+    // રવિવાર = ૭ (સોમવાર થી રવિવારની સાયકલ)
+    let dayNum = dateObj.getDay() || 7;
+    
+    dateObj.setDate(dateObj.getDate() + 4 - dayNum);
+    let yearStart = new Date(dateObj.getFullYear(), 0, 1);
+    let weekNo = Math.ceil((((dateObj - yearStart) / 86400000) + 1) / 7);
+    
+    return dateObj.getFullYear() + "-W" + weekNo;
+}
 
-  function loadHistoryFromSheets() {
+  // ૧. ડેટા ફેચ કરવાનું અને એરર હેન્ડલ કરવાનું ફંક્શન
+function loadHistoryFromSheets() {
     fetch(SCRIPT_URL)
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error("Google Server Busy");
+        return res.json();
+      })
       .then(data => {
+        if (!Array.isArray(data)) return;
         globalHistory = data;
-        let tbody = document.getElementById('historyTableBody');
-        tbody.innerHTML = '';
-
-        if(!data || data.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6">કોઈ હિસ્ટ્રી મળી નથી.</td></tr>';
-          return;
-        }
-
-        let lastWeekNum = null;
-
-        data.forEach(item => {
-          if(item.srNo === "Sr No" || item.date === "Date") return;
-
-          let displayDate = cleanDate(item.date);
-          let currentWeekNum = getWeekNumber(displayDate);
-
-          // જો અઠવાડિયું બદલાય તો વચ્ચે 'અઠવાડિયું પૂર્ણ' ની પટ્ટી મૂકો
-          if (lastWeekNum !== null && currentWeekNum !== null && currentWeekNum !== lastWeekNum) {
-            let dividerTr = document.createElement('tr');
-            dividerTr.className = 'week-divider';
-            dividerTr.innerHTML = `<td colspan="6">━━━ 📅 અઠવાડિયું પૂર્ણ (Week Completed) ━━━</td>`;
-            tbody.appendChild(dividerTr);
-          }
-          
-          if (currentWeekNum !== null) {
-            lastWeekNum = currentWeekNum;
-          }
-
-          let tr = document.createElement('tr');
-          let statusBadgeClass = item.status === 'Done' ? 'status-done' : (item.status === 'Failed' ? 'status-failed' : 'status-housekeeping');
-
-          tr.innerHTML = `
-            <td><strong>${item.srNo}</strong></td>
-            <td>${displayDate}</td>
-            <td>${item.day}</td>
-            <td><strong>${item.bed}</strong></td>
-            <td>${item.name}</td>
-            <td><span class="status-badge ${statusBadgeClass}">${item.status}</span></td>
-          `;
-          tbody.appendChild(tr);
-        });
+        renderTable(globalHistory);
       })
       .catch(err => {
-        document.getElementById('historyTableBody').innerHTML = '<tr><td colspan="6" style="color:red;">ડેટા લોડ કરવામાં ભૂલ આવી. SCRIPT_URL ચકાસો.</td></tr>';
+        console.warn("સર્વર ધીમું છે:", err);
+        if (!globalHistory || globalHistory.length === 0) {
+          document.getElementById('historyTableBody').innerHTML = 
+            '<tr><td colspan="6" style="color:#d97706; text-align:center;">સર્વર પ્રતિસાદ આપવા માટે ધીમું છે. કૃપા કરીને પેજ રીફ્રેશ કરો.</td></tr>';
+        }
       });
-  }
+}
+
+// ૨. સ્ક્રીન પર ટેબલ ઇન્સ્ટન્ટ દોરવાનું ફંક્શન (Fast Render)
+function renderTable(data) {
+    let tbody = document.getElementById('historyTableBody');
+    tbody.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6">કોઈ હિસ્ટ્રી મળી નથી.</td></tr>';
+      return;
+    }
+
+    let lastWeekNum = null;
+
+    data.forEach(item => {
+      if (item.srNo === "Sr No" || item.date === "Date") return;
+
+      let displayDate = cleanDate(item.date);
+      let currentWeekNum = getWeekNumber(displayDate);
+
+      if (lastWeekNum !== null && currentWeekNum !== null && currentWeekNum !== lastWeekNum) {
+        let dividerTr = document.createElement('tr');
+        dividerTr.className = 'week-divider';
+        dividerTr.innerHTML = `<td colspan="6" style="background:#e2e8f0; font-weight:bold; text-align:center; color:#334155; padding:8px;">━━━ 📅 અઠવાડિયું પૂર્ણ (Week Completed) ━━━</td>`;
+        tbody.appendChild(dividerTr);
+      }
+      
+      if (currentWeekNum !== null) {
+        lastWeekNum = currentWeekNum;
+      }
+
+      let tr = document.createElement('tr');
+      let statusBadgeClass = item.status === 'Done' ? 'status-done' : (item.status === 'Failed' ? 'status-failed' : 'status-housekeeping');
+
+      tr.innerHTML = `
+        <td><strong>${item.srNo || ''}</strong></td>
+        <td>${displayDate || ''}</td>
+        <td>${item.day || ''}</td>
+        <td><strong>${item.bed || ''}</strong></td>
+        <td>${item.name || ''}</td>
+        <td><span class="status-badge ${statusBadgeClass}">${item.status || ''}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+}
 
   const ROOM_PIN = "3325"; // 👈 તમારો 4 આંકડાનો પિન અહીં બદલી શકો છો
 
@@ -424,13 +446,15 @@
       body: JSON.stringify(payload)
     })
     .then(() => {
-      alert("ડેટા સફળતાપૂર્વક સેવ થઈ ગયો!");
-      document.getElementById('pinInput').value = ""; // સેવ થયા પછી પિન બોક્સ ખાલી થઈ જશે
-      saveBtn.disabled = false;
-      saveBtn.innerText = "💾 સેવ કરો";
-      setTimeout(loadHistoryFromSheets, 1500);
-      document.getElementById('historyData').style.display = 'block';
-    })
+  alert("ડેટા સફળતાપૂર્વક સેવ થઈ ગયો!");
+  document.getElementById('pinInput').value = "";
+  saveBtn.disabled = false;
+  saveBtn.innerText = "💾 સેવ કરો";
+  
+  // સર્વર પરથી ફેચ કર્યા વગર સીધો ડેટા લોકલ લિસ્ટમાં ઉમેરી ટેબલ રેન્ડર કરો
+  globalHistory.unshift(payload); 
+  renderTable(globalHistory);
+})
     .catch(err => {
       alert("એન્ટ્રી સેવ કરવામાં ભૂલ આવી.");
       saveBtn.disabled = false;
